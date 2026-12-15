@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "voice-mailbox",
+  "version": "0.1.0",
+  "description": "用自己的语音服务生成可播放的语音，在本机整理、收藏和回听。",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "留声匣",
+        "shortDescription": "六类语音接口与本地语音信箱",
+        "longDescription": "用自己配置的语音服务朗读选定内容。按场景选声音，直接在聊天里听，也能在本地信箱检索、收藏和分组。",
+        "category": "Productivity",
+        "brandColor": "#1A675B",
+        "defaultPrompt": "打开我的本地语音信箱。"
+      }
+    }
+  }
+}

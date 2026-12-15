@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>留声匣 · 本机语音信箱</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" type="module"></script>
+</head>
+<body>
+<div class="shell">
+  <button id="shade" aria-label="关闭侧栏" hidden></button>
+  <aside id="side">
+    <div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span><div>留声匣<small>VOICE MAILBOX</small></div></div>
+    <nav aria-label="浏览信箱" id="views"></nav>
+    <h3 class="eyebrow">我的分组</h3><nav id="groups" aria-label="我的分组"></nav>
+    <div class="spacer"></div>
+    <div class="sidefoot">
+      <button id="theme" data-icon="palette">外观<span id="themeName"></span></button>
+      <button id="settings" data-icon="gear">语音设置</button>
+      <div class="local" data-icon="lock">音频保存在本机</div>
+    </div>
+  </aside>
+  <main>
+    <div class="heading">
+      <button id="menu" class="plain" data-icon="menu" aria-label="选择分组"></button>
+      <h1 id="title">全部语音</h1><span id="count"></span>
+      <div class="spacer"></div>
+      <button class="secondary" id="import" data-icon="import">导入</button>
+      <button class="primary" id="compose" data-icon="plus">新语音</button>
+    </div>
+    <div class="filters">
+      <label id="searchbox" data-icon="search"><input id="search" type="search" placeholder="搜索标题、文字稿或分组" autocomplete="off" aria-label="搜索语音"></label>
+      <select id="filter" aria-label="按来源筛选"><option value="">全部来源</option></select>
+    </div>
+    <section id="messages" aria-label="语音列表"></section>
+    <button id="mini" hidden><span data-icon="wave"></span><span id="miniName"></span><span class="spacer"></span><span data-icon="up"></span></button>
+  </main>
+  <section id="detail" aria-label="播放语音">
+    <div class="detailTop">
+      <button id="closeDetail" class="plain" data-icon="down" aria-label="返回列表"></button>
+      <span class="eyebrow" data-icon="headphones">播放器</span>
+      <div class="spacer"></div>
+      <button class="plain" id="download" data-icon="download" aria-label="下载音频" title="下载音频"></button>
+      <button class="plain" id="edit" data-icon="edit" aria-label="编辑这条语音" title="编辑这条语音"></button>
+    </div>
+    <img class="cover" src="/cover.svg" alt="远处的灯塔和安静的海湾">
+    <div id="placeholder"><h2>等一封语音</h2><p>从信箱选一条，就能在这里回听。</p></div>
+    <div id="player" hidden>
+      <div class="trackHeader"><h2 id="trackTitle"></h2><button class="plain" id="star" data-icon="star" aria-label="切换收藏"></button></div>
+      <div id="meta"></div>
+      <div class="seek"><canvas id="waveform" aria-hidden="true"></canvas><input id="seek" type="range" value="0" min="0" max="1000" aria-label="播放进度"></div>
+      <div class="times"><time id="elapsed">00:00</time><time id="duration">00:00</time></div>
+      <div class="control">
+        <button id="previous" class="plain" aria-label="上一条" data-icon="previous"></button>
+        <button id="back" class="plain" aria-label="后退 15 秒" data-icon="back"></button>
+        <button id="play" aria-label="播放" data-icon="play"></button>
+        <button id="forward" class="plain" aria-label="前进 15 秒" data-icon="forward"></button>
+        <button id="next" class="plain" aria-label="下一条" data-icon="next"></button>
+      </div>
+      <div class="options"><button id="rate" title="切换语速">1×</button><span id="currentGroup"></span><button id="loop" data-icon="repeat" aria-label="单条循环" aria-pressed="false"></button></div>
+      <div class="textblock">
+        <div class="line">
+          <button id="toggleText" class="texttitle" data-icon="doc" aria-expanded="true">文字稿</button>
+          <div class="spacer"></div>
+          <button id="showTags" class="link">显示标签</button>
+          <button id="translate" class="link">翻译</button>
+        </div>
+        <div id="transcriptArea"><p id="transcript"></p><p id="translation" hidden></p></div>
+      </div>
+      <audio id="audio" preload="metadata"></audio>
+    </div>
+  </section>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <form id="form" autocomplete="off">
+  <header><h2 id="modalTitle"></h2><button type="button" id="dismiss" class="plain" aria-label="关闭" data-icon="close"></button></header>
+  <div id="fields"></div>
+  <p id="error" role="alert" hidden></p>
+  <footer><button class="secondary" type="button" id="cancel">取消</button><button id="save" type="submit" class="primary">保存</button></footer>
+ </form>
+</dialog>
+<datalist id="folderNames"></datalist>
+<div role="status" id="toast" hidden></div>
+</body>
+</html>
