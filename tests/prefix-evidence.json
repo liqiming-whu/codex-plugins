@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-15",
+  "os": "Windows",
+  "plugin": "environment-context@venuslee-codex",
+  "version": "0.1.0",
+  "transport": "localhost Responses API stub (no inference)",
+  "usageMeasured": false,
+  "checks": [
+    {
+      "version": "0.177.4",
+      "rows": [
+        {
+          "request": 1,
+          "inputItems": 5,
+          "suffix": [
+            "developer",
+            "developer",
+            "user",
+            "user",
+            "snapshot"
+          ],
+          "newSnapshots": 1,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": null,
+          "replayedPrefixSHA256": null
+        },
+        {
+          "request": 2,
+          "inputItems": 7,
+          "suffix": [
+            "function_call",
+            "function_call_output"
+          ],
+          "newSnapshots": 0,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "801282e075642557a493d647fd4ca3f3b0eedf443c85342004a97dae3660869d",
+          "replayedPrefixSHA256": "801282e075642557a493d647fd4ca3f3b0eedf443c85342004a97dae3660869d"
+        },
+        {
+          "request": 3,
+          "inputItems": 9,
+          "suffix": [
+            "assistant",
+            "user"
+          ],
+          "newSnapshots": 0,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "c2ac9b54e53be0b251f96a2656480c02593aa89381c333786421fbf74e357bbd",
+          "replayedPrefixSHA256": "c2ac9b54e53be0b251f96a2656480c02593aa89381c333786421fbf74e357bbd"
+        },
+        {
+          "request": 4,
+          "inputItems": 12,
+          "suffix": [
+            "assistant",
+            "user",
+            "snapshot"
+          ],
+          "newSnapshots": 1,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "11f3a5b349f7926cf353ff91f3dca9cb513f7e2a35b7a2d91652108333131020",
+          "replayedPrefixSHA256": "11f3a5b349f7926cf353ff91f3dca9cb513f7e2a35b7a2d91652108333131020"
+        },
+        {
+          "request": 5,
+          "inputItems": 14,
+          "suffix": [
+            "assistant",
+            "user"
+          ],
+          "newSnapshots": 0,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "7e86bc3472e0ce18ebe25530355f9da5fd7a469e3ad06590accefa6212639303",
+          "replayedPrefixSHA256": "7e86bc3472e0ce18ebe25530355f9da5fd7a469e3ad06590accefa6212639303"
+        }
+      ]
+    },
+    {
+      "version": "0.178.0-alpha.5",
+      "rows": [
+        {
+          "request": 1,
+          "inputItems": 5,
+          "suffix": [
+            "developer",
+            "developer",
+            "user",
+            "user",
+            "snapshot"
+          ],
+          "newSnapshots": 1,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": null,
+          "replayedPrefixSHA256": null
+        },
+        {
+          "request": 2,
+          "inputItems": 7,
+          "suffix": [
+            "function_call",
+            "function_call_output"
+          ],
+          "newSnapshots": 0,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "8414381cf69d78d2fd953ac5b71e9b40577aaf0d27256aecbc22c0e350ec355c",
+          "replayedPrefixSHA256": "8414381cf69d78d2fd953ac5b71e9b40577aaf0d27256aecbc22c0e350ec355c"
+        },
+        {
+          "request": 3,
+          "inputItems": 9,
+          "suffix": [
+            "assistant",
+            "user"
+          ],
+          "newSnapshots": 0,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "e94af8e116b8f9e7b7c1c4334d2fa8b3ae6ab151cbfc78878fe77a2c88cbdee2",
+          "replayedPrefixSHA256": "e94af8e116b8f9e7b7c1c4334d2fa8b3ae6ab151cbfc78878fe77a2c88cbdee2"
+        },
+        {
+          "request": 4,
+          "inputItems": 12,
+          "suffix": [
+            "assistant",
+            "user",
+            "snapshot"
+          ],
+          "newSnapshots": 1,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "fe8a4384a7bceee11aeddc80751ad9639feb53008b12d32e17cfac3c72a05383",
+          "replayedPrefixSHA256": "fe8a4384a7bceee11aeddc80751ad9639feb53008b12d32e17cfac3c72a05383"
+        },
+        {
+          "request": 5,
+          "inputItems": 14,
+          "suffix": [
+            "assistant",
+            "user"
+          ],
+          "newSnapshots": 0,
+          "toolsSame": true,
+          "cacheKeySame": true,
+          "previousInputSHA256": "bd8418767948d7de2e4c0318872218474b74e002ebd24d438f15aee98a983cee",
+          "replayedPrefixSHA256": "bd8418767948d7de2e4c0318872218474b74e002ebd24d438f15aee98a983cee"
+        }
+      ]
+    }
+  ]
+}

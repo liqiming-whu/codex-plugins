@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "environment-context",
+  "version": "0.1.0",
+  "description": "在用户提交消息时按需附加本机时间、电量与可选的天气和设备快照。",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "环境上下文",
+        "shortDescription": "环境有变化时随消息更新，保持已有提示前缀稳定",
+        "category": "Productivity",
+        "brandColor": "#14766B",
+        "defaultPrompt": "查看我的环境快照和自动更新设置"
+      }
+    }
+  }
+}

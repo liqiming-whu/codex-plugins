@@ -1,0 +1,20 @@
+{
+  "name": "venuslee-codex",
+  "interface": {
+    "displayName": "Venuslee · Codex"
+  },
+  "plugins": [
+    {
+      "name": "environment-context",
+      "source": {
+        "source": "local",
+        "path": "./plugins/environment-context"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
