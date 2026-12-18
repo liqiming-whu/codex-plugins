@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "voice-mailbox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "用自己的语音服务生成可播放的语音，在本机整理、收藏和回听。",
   "license": "MIT",
   "extensions": {

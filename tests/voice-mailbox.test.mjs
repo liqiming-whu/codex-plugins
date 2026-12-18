@@ -47,7 +47,7 @@ test('portable packaging and host tools match',()=>{
   assert.ok(existsSync(join(plugin,'skills/voice-mailbox/SKILL.md')));
   assert.equal(new Set(specs.map(s=>s.name)).size,specs.length);
   assert.ok(specs.every(s=>!Object.keys(s.inputSchema.properties).some(x=>/key|token|url|path/i.test(x))));
-  assert.equal(installedHome(join(tmpdir(),'profile','plugins','cache','market','voice-mailbox','0.1.0')),join(tmpdir(),'profile'));
+  assert.equal(installedHome(join(tmpdir(),'profile','plugins','cache','market','voice-mailbox',p.version)),join(tmpdir(),'profile'));
   assert.equal(installedHome(join(tmpdir(),'plugins','voice-mailbox')),undefined);
 });
 test('inbox persists imports without retaining original paths, supports edits, filtering and unstar',t=>{
@@ -284,6 +284,8 @@ test('stdio process negotiates protocol, lists tools, reads local state and reje
   assert.equal(res.status,0);
   const results=res.stdout.trim().split(/\r?\n/).map(x=>JSON.parse(x));
   assert.equal(results.length,4);
+  const manifest=JSON.parse(readFileSync(join(plugin,'plugin.json'),'utf8'));
+  assert.equal(results.find(x=>x.id===0).result.serverInfo.version,manifest.version);
   assert.equal(results.find(x=>x.id===0).result.protocolVersion,'2025-06-18');
   assert.equal(results.find(x=>x.id===2).result.tools.length,6);
   assert.equal(results.find(x=>x.id===3).result.structuredContent.notes,0);
