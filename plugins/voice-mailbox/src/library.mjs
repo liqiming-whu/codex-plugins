@@ -28,14 +28,44 @@ export function openMailbox(dir=baseDir()) {
 }
 
 function wavDuration(bytes) {
-  let rate=0, data=0;
-  for(let pos=12;pos+8<=bytes.length;) {
-    const n=bytes.readUInt32LE(pos+4), name=bytes.toString('ascii',pos,pos+4);
-    if(name==='fmt ' && n>=16 && pos+24<=bytes.length) rate=bytes.readUInt32LE(pos+16);
-    if(name==='data') { data=Math.min(n,bytes.length-pos-8); break; }
-    pos+=8+n+(n&1);
+  const riff=bytes.readUInt32LE(4);
+  // Non-seekable writers may leave the sizes unset until EOF.
+  const streaming=riff===0xffffffff || riff===0;
+  const end=streaming?bytes.length:riff+8;
+  if(end>bytes.length || end<12) return 0;
+  let rate=0, align=0, data=0;
+  for(let pos=12;pos<end;) {
+    if(pos+8>end) return 0;
+    const name=bytes.toString('latin1',pos,pos+4), start=pos+8;
+    let n=bytes.readUInt32LE(pos+4);
+    if(name==='data' && streaming && (n===0xffffffff || (riff===0 && n===0))) n=end-start;
+    if(start+n>end) return 0;
+    if(name==='fmt ') {
+      if(n<16 || rate) return 0;
+      let format=bytes.readUInt16LE(start);
+      const channels=bytes.readUInt16LE(start+2), hz=bytes.readUInt32LE(start+4);
+      rate=bytes.readUInt32LE(start+8);
+      if(!channels || !hz || !rate) return 0;
+      if(format===0xfffe) {
+        if(n<40) return 0;
+        const extra=bytes.readUInt16LE(start+16);
+        if(extra<22 || 18+extra>n) return 0;
+        format=bytes.readUInt32LE(start+24);
+      }
+      if(format===1 || format===3) {
+        const bits=bytes.readUInt16LE(start+14);
+        align=bytes.readUInt16LE(start+12);
+        if(!bits || align!==channels*Math.ceil(bits/8) || rate!==hz*align) return 0;
+      }
+    } else if(name==='data') {
+      if(!rate || !n || (align && n%align)) return 0;
+      data+=n;
+    }
+    // Some writers omit the final pad byte for odd-sized mono PCM.
+    pos=start+n;
+    if(pos<end) pos+=n&1;
   }
-  return rate && data ? data/rate : 0;
+  return data ? data/rate : 0;
 }
 function mp3Duration(bytes) {
   let pos=0, seconds=0;
@@ -43,7 +73,7 @@ function mp3Duration(bytes) {
     pos=10+((bytes[6]&127)<<21)+((bytes[7]&127)<<14)+((bytes[8]&127)<<7)+(bytes[9]&127);
   }
   const stop=Math.min(bytes.length,pos+8192);
-  while(pos+4<bytes.length) {
+  while(pos+4<=bytes.length) {
     const b=bytes[pos+1], c=bytes[pos+2];
     const ver=(b>>3)&3, rateIndex=(c>>2)&3;
     if(bytes[pos]!==255 || (b&224)!==224 || (b&6)!==2 || ver===1 || rateIndex===3 || !(c>>4) || (c>>4)===15){
@@ -53,11 +83,53 @@ function mp3Duration(bytes) {
     const hz=[44100,48000,32000][rateIndex]/(ver===3?1:ver===2?2:4);
     const kbps=(ver===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[c>>4];
     const len=Math.floor((ver===3?144000:72000)*kbps/hz)+((c>>1)&1);
-    if(pos+len>bytes.length) break;
+    if(pos+len>bytes.length) return 0;
     seconds+=(ver===3?1152:576)/hz;
     pos+=len;
   }
   return seconds;
+}
+// Check container boundaries without decoding packets or requiring a stream terminator.
+function oggPages(bytes) {
+  let payload=0;
+  for(let pos=0;pos<bytes.length;) {
+    if(pos+27>bytes.length || bytes.toString('latin1',pos,pos+4)!=='OggS' || bytes[pos+4]!==0) return false;
+    const table=pos+27, start=table+bytes[pos+26];
+    if(start>bytes.length) return false;
+    pos=start;
+    for(let i=table;i<start;i++) pos+=bytes[i];
+    if(pos>bytes.length) return false;
+    payload+=pos-start;
+  }
+  return payload>0;
+}
+function flacStream(bytes) {
+  let pos=4, last=false;
+  while(!last) {
+    if(pos+4>bytes.length) return false;
+    const type=bytes[pos]&127, size=bytes.readUIntBE(pos+1,3);
+    if(type===127 || (pos===4 && (type!==0 || size!==34))) return false;
+    last=!!(bytes[pos]&128);
+    pos+=4+size;
+  }
+  return pos+8<=bytes.length && bytes[pos]===255 && (bytes[pos+1]&254)===248;
+}
+function m4aBoxes(bytes) {
+  let media=false;
+  for(let pos=0;pos<bytes.length;) {
+    if(pos+8>bytes.length) return false;
+    const type=bytes.toString('latin1',pos+4,pos+8);
+    let size=bytes.readUInt32BE(pos), header=8;
+    if(size===1) {
+      if(pos+16>bytes.length) return false;
+      header=16;
+      size=Number(bytes.readBigUInt64BE(pos+8));
+    } else if(!size) size=bytes.length-pos;
+    if(size<header || pos+size>bytes.length || (type==='ftyp' && size<header+8)) return false;
+    if(type==='mdat' && size>header) media=true;
+    pos+=size;
+  }
+  return media;
 }
 export function audioInfo(bytes) {
   check(Buffer.isBuffer(bytes) && bytes.length>=64 && bytes.length<=limitBytes,'音频为空、损坏或大于 32 MiB');
@@ -65,9 +137,9 @@ export function audioInfo(bytes) {
   let ext, seconds=null;
   if(head.startsWith('RIFF') && head.endsWith('WAVE')) {ext='wav';seconds=wavDuration(bytes);}
   else if(head.startsWith('ID3') || bytes[0]===255 && (bytes[1]&224)===224) {ext='mp3';seconds=mp3Duration(bytes);}
-  else if(head.startsWith('OggS')) ext='ogg';
-  else if(head.startsWith('fLaC')) ext='flac';
-  else if(head.slice(4,8)==='ftyp') ext='m4a';
+  else if(head.startsWith('OggS') && oggPages(bytes)) ext='ogg';
+  else if(head.startsWith('fLaC') && flacStream(bytes)) ext='flac';
+  else if(head.slice(4,8)==='ftyp' && m4aBoxes(bytes)) ext='m4a';
   check(ext && seconds!==0,'返回内容不是可识别的音频，未保存。请确认输出使用 MP3、WAV、OGG、FLAC 或 M4A。');
   return {ext,seconds:seconds==null?null:Math.round(seconds*1000)/1000};
 }

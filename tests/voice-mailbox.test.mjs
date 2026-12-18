@@ -311,3 +311,79 @@ test('inclusive local date controls the preferred chat route without dispatching
   await callTool(b,'mailbox_speak',{text:'first',scene:'soft'},deps);
   assert.deepEqual(used,['voice_a','voice_b','voice_c']);
 });
+
+test('a truncated synthesis leaves no file, note, cache hit or pending claim',async t=>{
+  const b=home(t),params={text:'Hello'};
+  change(b,'elevenlabs',{daily:'test1',model:'eleven_v4'});
+  let calls=0,response=bytes.subarray(0,1644);
+  const opts={credential:fake,http:async()=>{calls++;return response;}};
+  await assert.rejects(speak(b,params,opts),/音频/);
+  assert.equal(calls,1);
+  assert.deepEqual(readdirSync(b.assets),[]);
+  assert.equal(b.db.prepare('SELECT COUNT(*) n FROM notes').get().n,0);
+  assert.equal(b.db.prepare('SELECT COUNT(*) n FROM pending').get().n,0);
+  response=bytes;
+  const saved=await speak(b,params,opts);
+  assert.equal(saved.reused,false);
+  assert.equal((await speak(b,params,opts)).reused,true);
+  assert.equal(calls,2);
+});
+
+test('WAV checks RIFF, chunks after data and whole PCM frames independently',t=>{
+  const b=home(t);
+  const short=bytes.subarray(0,1644);
+  const wrongRiff=Buffer.from(short),wrongData=Buffer.from(short);
+  wrongRiff.writeUInt32LE(short.length-44,40);
+  wrongData.writeUInt32LE(short.length-8,4);
+  const partial=wav();
+  partial.writeUInt32LE(15999,40); // one byte left as RIFF padding
+  const tail=Buffer.concat([bytes,Buffer.from('LIST\x08\0\0\0INFO')]);
+  tail.writeUInt32LE(tail.length-8,4);
+  const badAlign=wav();
+  badAlign.writeUInt16LE(1,32);
+  const small=wav();
+  small.writeUInt32LE(small.length-10,4);
+  for(const x of [short,wrongRiff,wrongData,partial,tail,badAlign,small]){
+    assert.throws(()=>importAudio(b,x),/音频/);
+  }
+  assert.deepEqual(readdirSync(b.assets),[]);
+  assert.equal(listNotes(b).total,0);
+});
+
+test('WAV accepts padded metadata, extended fmt and streaming sizes',()=>{
+  const extra=Buffer.concat([bytes.subarray(0,36),Buffer.alloc(2),
+    Buffer.from('JUNK\x03\0\0\0abc\0'),bytes.subarray(36),Buffer.from('LIST\x04\0\0\0INFO')]);
+  extra.writeUInt32LE(extra.length-8,4);
+  extra.writeUInt32LE(18,16);
+  assert.equal(audioInfo(extra).seconds,1);
+  for(const size of [0,0xffffffff]){
+    const stream=wav();
+    stream.writeUInt32LE(size,4);
+    stream.writeUInt32LE(size,40);
+    assert.equal(audioInfo(stream).seconds,1);
+    assert.throws(()=>audioInfo(stream.subarray(0,-1)),/音频/);
+  }
+});
+
+test('compressed formats reject header stubs and incomplete declared frames, pages or boxes',()=>{
+  const frame=Buffer.alloc(417);
+  frame.set([0xff,0xfb,0x90,0]);
+  const mp3=Buffer.concat([frame,frame]);
+  const ogg=Buffer.alloc(100);
+  ogg.write('OggS');
+  const flac=Buffer.alloc(100);
+  flac.write('fLaC');
+  const m4a=Buffer.alloc(100);
+  m4a.writeUInt32BE(16,0);
+  m4a.write('ftypM4A ',4);
+  for(const stub of [ogg,flac,m4a]) assert.throws(()=>audioInfo(stub),/音频/);
+  // Only the structural fields are populated. No codec is needed for these fixtures.
+  ogg[26]=1;ogg[27]=72;
+  flac[4]=128;flac[7]=34;flac[42]=255;flac[43]=248;
+  m4a.writeUInt32BE(84,16);m4a.write('mdat',20);
+  for(const [ext,x] of Object.entries({mp3,ogg,flac,m4a})) assert.equal(audioInfo(x).ext,ext);
+  flac[4]=0;flac[42]=132;flac[45]=80;
+  for(const bad of [mp3.subarray(0,-1),ogg.subarray(0,-1),flac,m4a.subarray(0,-1)]){
+    assert.throws(()=>audioInfo(bad),/音频/);
+  }
+});
