@@ -19,6 +19,8 @@ codex plugin add voice-mailbox@venuslee-codex
 
 首行只需运行一次，后两行按需选择。已添加 Git 市场的用户可先运行 `codex plugin marketplace upgrade venuslee-codex` 刷新列表。也可以在桌面端的插件目录中选择 **Venuslee · Codex** 后安装。
 
+完整的 Codex 安装、隔离配置、插件设置与验证步骤见[Codex 安装与配置](docs/codex-install-and-config.md)。
+
 ## 留声匣
 
 安装后在本地会话中说「打开留声匣」。现有录音可直接导入播放。在线合成由你在本机配置供应商和密钥，可能产生费用。插件不要求启用 Hooks。见[六类服务配置与隐私说明](plugins/voice-mailbox/README.md)。
