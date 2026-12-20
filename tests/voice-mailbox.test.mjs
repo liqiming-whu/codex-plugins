@@ -10,7 +10,7 @@ import { once } from 'node:events';
 import { installedHome } from '../plugins/voice-mailbox/src/common.mjs';
 import { openMailbox,editNote,listNotes,filePath,note,storeNote,importAudio,audioInfo } from '../plugins/voice-mailbox/src/library.mjs';
 import { routing,updateSettings,validateConfig,publicConfig,credential,initial,status } from '../plugins/voice-mailbox/src/config.mjs';
-import { speak,speechPlan,runSpeech,translate } from '../plugins/voice-mailbox/src/services.mjs';
+import { speak,speechPlan,runSpeech,translate,directions } from '../plugins/voice-mailbox/src/services.mjs';
 import { decode,downloadTarget,publicAddress,request,turbo } from '../plugins/voice-mailbox/src/transport.mjs';
 import { callTool,specs } from '../plugins/voice-mailbox/src/tools.mjs';
 import { startServer } from '../plugins/voice-mailbox/src/server.mjs';
@@ -49,6 +49,25 @@ test('portable packaging and host tools match',()=>{
   assert.ok(specs.every(s=>!Object.keys(s.inputSchema.properties).some(x=>/key|token|url|path/i.test(x))));
   assert.equal(installedHome(join(tmpdir(),'profile','plugins','cache','market','voice-mailbox',p.version)),join(tmpdir(),'profile'));
   assert.equal(installedHome(join(tmpdir(),'plugins','voice-mailbox')),undefined);
+});
+test('directions exposes grouped ElevenLabs and MiniMax tone cues',()=>{
+  const el=directions('elevenlabs','eleven_v4_turbo');
+  assert.equal(el.groups.length,4);
+  assert.ok(el.samples.includes('[short pause]'));
+  assert.ok(el.samples.includes('[mischievously]'));
+  assert.ok(el.samples.includes('[softly]'));
+  assert.ok(el.samples.includes('[clears throat]'));
+  assert.equal(el.example,'[softly] 过来。[short pause] 我在。');
+  assert.match(el.note,/不在列表/);
+
+  const mm28=directions('minimax','speech-2.8-hd');
+  assert.equal(mm28.samples.length,19);
+  assert.ok(mm28.samples.includes('(sighs)'));
+  assert.ok(mm28.samples.includes('(lip-smacking)'));
+  assert.equal(mm28.example,'过来。(sighs) 我在。');
+  assert.match(mm28.note,/voice_setting\.emotion/);
+  assert.match(mm28.note,/2\.8 不支持 whisper/);
+  assert.deepEqual(directions('qwen','qwen3-tts-flash').samples,[]);
 });
 test('inbox persists imports without retaining original paths, supports edits, filtering and unstar',t=>{
   const box=home(t);

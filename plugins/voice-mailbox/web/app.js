@@ -34,7 +34,7 @@ const month=row=>when(row).getFullYear()+' 年 '+(when(row).getMonth()+1)+' 月'
 const time=row=>fmt(when(row).getHours())+':'+fmt(when(row).getMinutes());
 const day=row=>fmt(when(row).getMonth()+1)+'/'+fmt(when(row).getDate());
 const names={local:'本地导入'},scenes={daily:'日常',work:'工作',soft:'轻柔'};
-const clean=t=>String(t).replace(/\[(?:whisper(?:s|ing)?|laugh(?:s|ing)?(?: softly)?|sigh(?:s|ing)?|softly|angry|playful|tired|slowly|chuckles|excited|sad|pause(?: [0-9.]+s)?)\]|\((?:laughs|chuckle|sighs|breath|inhale|exhale|gasps|humming|sniffs|coughs|clear-throat|pant|groans|snorts|burps|lip-smacking|hissing|emm|sneezes)\)/gi,'').trim();
+const clean=t=>String(t).replace(/\[(?:whisper(?:s|ing)?|laugh(?:s|ing)?(?: softly| harder)?|starts laughing|sigh(?:s|ing)?|softly|quietly|shouts|loudly|slowly|drawn out|fast|rushed|angry|playful|playfully|tired|excited|happy|sad|nervous|afraid|surprised|curious|mischievously|sarcastic|crying|disgusted|sorrowful|frustrated|calm|annoyed|appalled|thoughtful|regretful|deadpan|flatly|cheerfully|resigned|chuckles|wheezing|snorts|exhales(?: sharply)?|inhales deeply|gasps|clears throat|gulps|swallows|stammers|hesitates|pause(?: [0-9.]+s)?|short pause|long pause)\]|\((?:laughs|chuckle|sighs|breath|inhale|exhale|gasps|humming|sniffs|coughs|clear-throat|pant|groans|snorts|burps|lip-smacking|hissing|emm|sneezes)\)/gi,'').trim();
 let settings,rows=[],shown=[],current=null,view='all',toastTimer,showTags=false;
 let token=location.hash.slice(1)||sessionStorage.getItem('session')||'';
 if(token)sessionStorage.setItem('session',token);
@@ -360,7 +360,11 @@ button('compose',async()=>{
   const update=()=>{
     const provider=settings.providers.find(x=>x.id===form.elements.provider.value);
     const cues=$('cues').querySelector('div');
-    cues.innerHTML='<p class="hint">'+esc(provider.cues.note)+'</p>'+provider.cues.samples.map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
+    const groups=Array.isArray(provider.cues.groups)&&provider.cues.groups.length?provider.cues.groups:null;
+    const buttonsHtml=groups?groups.map(g=>'<div class="cue-group"><span class="hint">'+esc(g.label)+'：</span>'+
+      g.tags.map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')+'</div>').join(''):
+      provider.cues.samples.map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
+    cues.innerHTML='<p class="hint">'+esc(provider.cues.note)+'</p>'+buttonsHtml;
     cues.onclick=e=>{
       const t=e.target.closest('button')?.dataset.tag;
       if(!t)return;

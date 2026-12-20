@@ -17,7 +17,7 @@ async function handle(line) {
   if(id===undefined)return;
   if(method==='initialize')return send(id,{
     protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
-    capabilities:{tools:{listChanged:false}},serverInfo:{name:'voice-mailbox',version:'0.1.1'}});
+    capabilities:{tools:{listChanged:false}},serverInfo:{name:'voice-mailbox',version:'0.1.2'}});
   if(method==='ping')return send(id,{});
   if(method==='tools/list')return send(id,{tools:specs});
   if(method!=='tools/call')return send(id,null,{code:-32601,message:'Unknown method'});
